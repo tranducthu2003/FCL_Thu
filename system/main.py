@@ -45,8 +45,8 @@ torch.manual_seed(0)
 
 def run(args):
 
-    if args.partition_options == "tuan":
-        partition_name = "tuan_partition"
+    if args.partition_options == "Thu":
+        partition_name = "ducthu_partition"
 
         name=f"{args.dataset}_{args.model}_{args.algorithm}_{args.optimizer}_lr{args.local_learning_rate}_{partition_name}_{args.note}" if args.note\
                   else f"{args.dataset}_{args.model}_{args.algorithm}_{args.optimizer}_lr{args.local_learning_rate}_{partition_name}"
@@ -56,12 +56,11 @@ def run(args):
         name = f"{args.dataset}_{args.model}_{args.algorithm}_{args.optimizer}_lr{args.local_learning_rate}_classpertask{args.cpt}_numtasks{args.num_tasks}_numclient{args.num_clients}_alpha{args.alpha}_taskdisoder{args.task_disorder}"
     
     if args.wandb:
-        wandb.login(key="b1d6eed8871c7668a889ae74a621b5dbd2f3b070")
+        wandb.login(key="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")
         wandb.init(
-            project="FCL",
-            entity="letuanhf-hanoi-university-of-science-and-technology",
-            config=args, 
-            name=name, 
+            project="Representation Drift/Rank Evaluation",
+            entity="ducthu2003",
+            name="Target"
         )
 
     time_list = []
