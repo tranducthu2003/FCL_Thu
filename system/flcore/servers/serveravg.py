@@ -1,4 +1,5 @@
 import time, copy, inspect
+from xmlrpc import client
 import torch
 import torch.nn as nn
 from flcore.clients.clientavg import clientAVG
@@ -6,8 +7,9 @@ from flcore.servers.serverbase import Server
 from utils.data_utils import *
 from utils.model_utils import ParamDict
 from torch.nn.utils import vector_to_parameters, parameters_to_vector
-
+from sklearn.linear_model import LinearRegression
 from flcore.metrics.average_forgetting import metric_average_forgetting
+from untils_core.measure import compute_eps
 
 from torch.optim.lr_scheduler import StepLR
 import numpy as np
@@ -174,7 +176,7 @@ class FedAvg(Server):
                 # (1) Select clients and store to attr (required by receive_models())
                 self.selected_clients = self.select_clients()
                 sel_ids = [_cid(c, k) for k, c in enumerate(self.selected_clients)]
-
+                
                 # (2) Header
                 self._roundlog.round_start(round_idx=disp_round, task_id=task, selected_clients=sel_ids)
 
@@ -224,6 +226,9 @@ class FedAvg(Server):
                     ret = None
                     try:
                         ret = _call_client_train(client, task=task, round_idx=i, glob_iter=glob_iter)
+                        if i == self.global_rounds - 1:
+                            save_path = f"checkpoints/client_{client.id}_task_{task}.pt"
+                            torch.save(client.model.model.state_dict(), save_path)
                     except Exception as e:
                         ret = {"error": str(e)}
 
